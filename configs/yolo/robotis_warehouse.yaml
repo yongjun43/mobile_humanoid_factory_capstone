@@ -1,0 +1,10 @@
+path: /home/nepes/mobile_humanoid_factory_capstone/datasets/yolo_robotis_warehouse
+train: images/train
+val: images/val
+
+names:
+  0: box
+  1: rack
+  2: pallet
+  3: forklift
+  4: barrel

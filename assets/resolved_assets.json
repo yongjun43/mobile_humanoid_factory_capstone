@@ -1,0 +1,104 @@
+{
+  "assets_root": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1",
+  "robot": null,
+  "environment": null,
+  "manipulator": null,
+  "checked": {
+    "robot": [
+      {
+        "path": "Robots/NVIDIA/Jetbot/jetbot.usd",
+        "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Robots/NVIDIA/Jetbot/jetbot.usd",
+        "ok": false
+      },
+      {
+        "path": "Robots/NVIDIA/Jetbot/Jetbot.usd",
+        "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Robots/NVIDIA/Jetbot/Jetbot.usd",
+        "ok": false
+      },
+      {
+        "path": "Robots/NVIDIA/Carter/carter.usd",
+        "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Robots/NVIDIA/Carter/carter.usd",
+        "ok": false
+      },
+      {
+        "path": "Robots/NVIDIA/Carter/carter_v1.usd",
+        "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Robots/NVIDIA/Carter/carter_v1.usd",
+        "ok": false
+      },
+      {
+        "path": "Robots/NVIDIA/Nova_Carter/nova_carter.usd",
+        "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Robots/NVIDIA/Nova_Carter/nova_carter.usd",
+        "ok": false
+      },
+      {
+        "path": "Robots/NVIDIA/Nova_Carter/nova_carter_sensors.usd",
+        "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Robots/NVIDIA/Nova_Carter/nova_carter_sensors.usd",
+        "ok": false
+      },
+      {
+        "path": "Robots/NVIDIA/NovaCarter/nova_carter.usd",
+        "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Robots/NVIDIA/NovaCarter/nova_carter.usd",
+        "ok": false
+      },
+      {
+        "path": "Robots/Jetbot/jetbot.usd",
+        "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Robots/Jetbot/jetbot.usd",
+        "ok": false
+      },
+      {
+        "path": "Robots/Carter/carter.usd",
+        "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Robots/Carter/carter.usd",
+        "ok": false
+      }
+    ],
+    "environment": [
+      {
+        "path": "Environments/Grid/default_environment.usd",
+        "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Environments/Grid/default_environment.usd",
+        "ok": false
+      },
+      {
+        "path": "Environments/Simple_Room/simple_room.usd",
+        "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Environments/Simple_Room/simple_room.usd",
+        "ok": false
+      },
+      {
+        "path": "Environments/Simple_Warehouse/warehouse.usd",
+        "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Environments/Simple_Warehouse/warehouse.usd",
+        "ok": false
+      },
+      {
+        "path": "Environments/Simple_Warehouse/full_warehouse.usd",
+        "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Environments/Simple_Warehouse/full_warehouse.usd",
+        "ok": false
+      },
+      {
+        "path": "Environments/Warehouse/warehouse.usd",
+        "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Environments/Warehouse/warehouse.usd",
+        "ok": false
+      },
+      {
+        "path": "Environments/Factory/factory.usd",
+        "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Environments/Factory/factory.usd",
+        "ok": false
+      }
+    ],
+    "manipulator": [
+      {
+        "path": "Robots/Franka/franka.usd",
+        "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Robots/Franka/franka.usd",
+        "ok": false
+      },
+      {
+        "path": "Robots/Franka/franka_alt_fingers.usd",
+        "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Robots/Franka/franka_alt_fingers.usd",
+        "ok": false
+      },
+      {
+        "path": "Robots/UniversalRobots/ur10/ur10.usd",
+        "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Robots/UniversalRobots/ur10/ur10.usd",
+        "ok": false
+      }
+    ]
+  }
+}

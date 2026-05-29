@@ -1,0 +1,121 @@
+# =========================
+# Python / Cache
+# =========================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# =========================
+# Virtual environments
+# =========================
+.venv/
+.venv_*/
+venv/
+env/
+ENV/
+
+# =========================
+# OS / IDE
+# =========================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# =========================
+# Heavy Isaac Sim / output artifacts
+# =========================
+outputs/
+runs/
+datasets/
+submit/
+external/
+
+# =========================
+# Heavy model / engine files
+# =========================
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.engine
+*.plan
+*.trt
+*.weights
+
+# =========================
+# USD / 3D / CAD assets
+# =========================
+*.usd
+*.usda
+*.usdc
+*.usdz
+*.obj
+*.fbx
+*.glb
+*.gltf
+*.blend
+*.stl
+*.step
+*.stp
+
+# =========================
+# Media / generated images / videos
+# =========================
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.png
+*.jpg
+*.jpeg
+*.bmp
+*.tiff
+*.gif
+
+# =========================
+# Data / arrays / logs
+# =========================
+*.npy
+*.npz
+*.pkl
+*.pickle
+*.parquet
+*.h5
+*.hdf5
+*.csv
+*.log
+
+# =========================
+# Archives
+# =========================
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+
+# =========================
+# Asset / generated folders
+# =========================
+assets/factory/
+assets/robots/
+cosmos/input/
+cosmos/results/
+learning/isaac_lab/
+learning/lerobot/
+
+# =========================
+# ROS2 build artifacts
+# =========================
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/

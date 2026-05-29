@@ -1,0 +1,162 @@
+{
+  "project": "mobile_humanoid_factory_safety_vla",
+  "version": "0.8-local-asset-registry",
+  "asset_root": "/home/nepes/isaacsim_assets/Assets/Isaac/5.1",
+  "output": {
+    "master_stage": "outputs/master_safety_factory_scene.usda",
+    "viewport_frames": "outputs/viewport_master_safety_real",
+    "vla_output": "outputs/master_safety_vla",
+    "video_output": "outputs/videos/master_safety_vla_demo.mp4",
+    "cosmos_input": "cosmos/input/master_safety_transfer25",
+    "cosmos_output": "cosmos/results/master_safety_transfer25"
+  },
+  "environment_candidates": [
+    {
+      "name": "small_warehouse_digital_twin",
+      "path": "/home/nepes/isaacsim_assets/Assets/Isaac/5.1/Isaac/Environments/Digital_Twin_Warehouse/small_warehouse_digital_twin.usd"
+    },
+    {
+      "name": "full_warehouse",
+      "path": "/home/nepes/isaacsim_assets/Assets/Isaac/5.1/Isaac/Environments/Simple_Warehouse/full_warehouse.usd"
+    },
+    {
+      "name": "warehouse",
+      "path": "/home/nepes/isaacsim_assets/Assets/Isaac/5.1/Isaac/Environments/Simple_Warehouse/warehouse.usd"
+    },
+    {
+      "name": "warehouse_multiple_shelves",
+      "path": "/home/nepes/isaacsim_assets/Assets/Isaac/5.1/Isaac/Environments/Simple_Warehouse/warehouse_multiple_shelves.usd"
+    },
+    {
+      "name": "warehouse_with_forklifts",
+      "path": "/home/nepes/isaacsim_assets/Assets/Isaac/5.1/Isaac/Environments/Simple_Warehouse/warehouse_with_forklifts.usd"
+    }
+  ],
+  "robots": {
+    "robotis_ai_worker": {
+      "path": "/home/nepes/mobile_humanoid_factory_capstone/external/robotis_lab/source/robotis_lab/data/robots/FFW/FFW_BG2.usd",
+      "prim_path": "/World/Robots/AI_Worker",
+      "position": [
+        -1.95,
+        -0.55,
+        0.86
+      ],
+      "rotation": [
+        0,
+        0,
+        -8
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ],
+      "semantic": "ai_worker",
+      "enabled": true
+    },
+    "jetbot_reference": {
+      "path": "",
+      "prim_path": "/World/Robots/JetbotReference",
+      "position": [
+        -2.8,
+        0.8,
+        0.15
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "semantic": "mobile_robot_reference",
+      "enabled": false
+    }
+  },
+  "simready_assets": {
+    "extinguisher": {
+      "path": "/home/nepes/isaacsim_assets/Assets/Isaac/5.1/Isaac/Environments/Office/Props/SM_Extinguisher.usd",
+      "prim_path": "/World/Safety/ExtinguisherReal",
+      "position": [
+        -0.82,
+        -1.02,
+        0.55
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "semantic": "extinguisher"
+    },
+    "tote_box": {
+      "path": "/home/nepes/isaacsim_assets/Assets/Isaac/5.1/Isaac/Environments/Office/Props/SM_Box.usd",
+      "prim_path": "/World/Props/Totes/ToteBoxReal_01",
+      "position": [
+        0.25,
+        -0.85,
+        0.88
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "semantic": "box"
+    },
+    "conveyor": {
+      "path": "/home/nepes/isaacsim_assets/Assets/Isaac/5.1/Isaac/Props/Conveyors/ConveyorBelt_A01.usd",
+      "prim_path": "/World/Process_Line/ConveyorReal",
+      "position": [
+        -0.15,
+        -0.55,
+        0.76
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "semantic": "conveyor"
+    }
+  },
+  "hazard": {
+    "fire_spark_position": [
+      0.03,
+      -0.55,
+      1.03
+    ],
+    "semantic": "fire_spark"
+  },
+  "camera": {
+    "preset": "wide",
+    "width": 1280,
+    "height": 720,
+    "frames": 10
+  },
+  "cosmos": {
+    "model": "edge/distilled",
+    "guidance": 3,
+    "num_steps": 4,
+    "fps": 3,
+    "prompt": "A photorealistic high-tech industrial factory and warehouse safety scene. A mobile humanoid robot monitors a process line. A fire or spark hazard appears near industrial equipment. A realistic fire extinguisher, conveyor belt, cardboard box, racks, pallets, forklifts, and safety equipment are visible. Realistic PBR materials, cinematic industrial lighting, clean factory floor, no extra people, no text overlay."
+  }
+}

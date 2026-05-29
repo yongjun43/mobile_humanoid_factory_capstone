@@ -1,0 +1,120 @@
+from pathlib import Path
+import json
+
+from isaacsim import SimulationApp
+
+simulation_app = SimulationApp({
+    "headless": False,
+    "width": 1280,
+    "height": 720,
+})
+
+import omni.usd
+import omni.replicator.core as rep
+from pxr import UsdGeom, Gf
+
+from isaacsim.core.api import World
+from isaacsim.core.utils.stage import add_reference_to_stage
+from isaacsim.core.api.objects import FixedCuboid
+
+PROJECT_ROOT = Path.home() / "mobile_humanoid_factory_capstone"
+ASSET_JSON = PROJECT_ROOT / "assets" / "robotis_ai_worker_assets.json"
+REALISTIC_ASSET_JSON = PROJECT_ROOT / "assets" / "realistic_assets.json"
+OUT_DIR = PROJECT_ROOT / "datasets" / "robotis_replicator"
+OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def load_json(path):
+    if not path.exists():
+        return {}
+    with open(path, "r") as f:
+        return json.load(f)
+
+
+def add_semantics(prim_path, label):
+    prim = omni.usd.get_context().get_stage().GetPrimAtPath(prim_path)
+    if not prim or not prim.IsValid():
+        return
+    rep.modify.semantics([("class", label)], prim_path)
+
+
+def main():
+    assets = load_json(ASSET_JSON)
+    realistic = load_json(REALISTIC_ASSET_JSON)
+
+    robot_usd = assets.get("selected_usd")
+    env_url = realistic.get("environment")
+
+    world = World(stage_units_in_meters=1.0)
+    stage = omni.usd.get_context().get_stage()
+
+    if env_url:
+        add_reference_to_stage(env_url, "/World/Warehouse")
+    else:
+        world.scene.add_default_ground_plane()
+
+    add_reference_to_stage(robot_usd, "/World/RobotisAIWorker")
+
+    # 추가 학습 대상 객체
+    objects = [
+        ("TargetBox", [0.8, -0.3, 0.25], [0.35, 0.35, 0.35], [0.0, 0.35, 0.9], "box"),
+        ("FallenObject", [1.5, 0.4, 0.08], [0.45, 0.25, 0.15], [0.75, 0.05, 0.05], "fallen_object"),
+        ("SafetyZone", [2.5, 0.0, 0.02], [1.2, 1.2, 0.03], [0.95, 0.85, 0.05], "safety_zone"),
+    ]
+
+    for name, pos, scale, color, label in objects:
+        path = f"/World/{name}"
+        world.scene.add(
+            FixedCuboid(
+                prim_path=path,
+                name=name.lower(),
+                position=np.array(pos),
+                scale=np.array(scale),
+                color=np.array(color),
+            )
+        )
+
+    world.reset()
+
+    # Replicator semantic labels
+    rep.modify.semantics([("class", "ai_worker")], "/World/RobotisAIWorker")
+    rep.modify.semantics([("class", "box")], "/World/TargetBox")
+    rep.modify.semantics([("class", "fallen_object")], "/World/FallenObject")
+    rep.modify.semantics([("class", "safety_zone")], "/World/SafetyZone")
+
+    camera = rep.create.camera(
+        position=(-1.5, -2.0, 1.5),
+        rotation=(65, 0, 35),
+        focal_length=24,
+    )
+
+    render_product = rep.create.render_product(camera, (1024, 768))
+
+    writer = rep.WriterRegistry.get("BasicWriter")
+    writer.initialize(
+        output_dir=str(OUT_DIR),
+        rgb=True,
+        semantic_segmentation=True,
+        bounding_box_2d_tight=True,
+    )
+    writer.attach([render_product])
+
+    # domain randomization
+    with rep.trigger.on_frame(num_frames=120):
+        with rep.create.group([
+            rep.get.prims(path_pattern="/World/TargetBox"),
+            rep.get.prims(path_pattern="/World/FallenObject"),
+        ]):
+            rep.modify.pose(
+                position=rep.distribution.uniform((-1.5, -1.0, 0.05), (2.5, 1.2, 0.5))
+            )
+
+    rep.orchestrator.run()
+
+    print("[DONE] Replicator dataset generated:", OUT_DIR)
+
+    simulation_app.close()
+
+
+if __name__ == "__main__":
+    main()

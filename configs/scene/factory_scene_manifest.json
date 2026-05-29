@@ -1,0 +1,64 @@
+{
+  "scene_name": "factory_hero_scene_robotis_ai_worker",
+  "version": "0.3",
+  "output_stage": "outputs/factory_hero_scene_robotis_ai_worker.usda",
+  "environment": {
+    "warehouse": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/Environments/Simple_Warehouse/warehouse_with_forklifts.usd",
+    "cosmos_backplate": "assets/factory/cosmos/backplates/factory_bg_01.png",
+    "use_cosmos_backplate": false
+  },
+  "robots": {
+    "ai_worker": "/home/nepes/mobile_humanoid_factory_capstone/external/robotis_lab/source/robotis_lab/data/robots/FFW/FFW_BG2.usd",
+    "robot_arm": ""
+  },
+  "simready_assets": {
+    "conveyor": "",
+    "rack": "",
+    "pallet": "",
+    "warning_cone": "",
+    "tote": "",
+    "safety_barrier": "",
+    "warning_sign": ""
+  },
+  "sketchfab_assets": {
+    "industrial_monitor": "",
+    "machine_station": ""
+  },
+  "cad_to_sim": {
+    "inspection_tray": "assets/cad_to_sim/usd/custom_inspection_tray.usd"
+  },
+  "classes": {
+    "detection": [
+      "target_part",
+      "inspection_tray",
+      "box",
+      "rack",
+      "pallet",
+      "warning_cone"
+    ],
+    "context": [
+      "ai_worker",
+      "robot_arm",
+      "warehouse",
+      "conveyor",
+      "safety_line"
+    ]
+  },
+  "cameras": {
+    "cinematic": {
+      "prim_path": "/World/Cameras/CinematicCamera",
+      "resolution": [1792, 768],
+      "position": [-3.2, -2.35, 1.55],
+      "pitch_deg": 68,
+      "yaw_deg": -42
+    },
+    "shoulder": {
+      "prim_path": "/World/Sensors/ShoulderCamera",
+      "resolution": [1280, 720]
+    },
+    "cctv": {
+      "prim_path": "/World/Sensors/CCTV_01",
+      "resolution": [1280, 720]
+    }
+  }
+}

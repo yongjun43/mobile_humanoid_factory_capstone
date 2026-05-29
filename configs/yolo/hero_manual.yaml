@@ -1,0 +1,10 @@
+path: /home/nepes/mobile_humanoid_factory_capstone/datasets/yolo_hero_manual
+train: images/train
+val: images/val
+
+names:
+  0: ai_worker
+  1: robot_arm
+  2: forklift
+  3: target_part
+  4: box
