@@ -14,7 +14,7 @@ fi
 
 mkdir -p "$(dirname "$SUMMARY")"
 
-grep -E "\[LIDAR_NAV\]|\[PHASE\]|MISSION SUMMARY|MISSION COMPLETE|State:|Fire Suppressed|Traceback|Error|ModuleNotFoundError" \
+grep -E "\[LIDAR_NAV\]|\[REPLAN_SUMMARY\]|\[NAV_DEBUG\]|\[GRID_CLEAR_CORRIDOR\]|Phase aisle|Safe waypoint route found|Safe waypoint .*unreachable|\[PHASE\]|MISSION SUMMARY|MISSION COMPLETE|State:|Fire Suppressed|Traceback|Error|ModuleNotFoundError" \
   "$LOG" | tail -200 > "$SUMMARY" || true
 
 echo "[SUMMARY] $SUMMARY"

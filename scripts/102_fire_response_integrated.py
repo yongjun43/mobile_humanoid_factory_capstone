@@ -98,6 +98,22 @@ KNOWN_GRID_COLLISION_POINTS = [
     [-2.6667000726171874, 1.4912518529930745],
 ]
 
+PHASE_AISLE_ROUTES = {
+    "patrol": [
+        [-2.65, -0.85],
+        [-2.65, 0.85],
+    ],
+    "goto_extinguisher": [
+        [-2.65, -0.85],
+        [-1.02, -1.12],
+    ],
+    "goto_fire": [
+        [-2.65, 0.85],
+        [-1.35, 1.45],
+        [-2.927, 0.695],
+    ],
+}
+
 
 # ============================================================================
 # PhysX Stabilization for Visual-Only Mission Playback
@@ -377,6 +393,12 @@ class FireResponseMission:
         self._last_lidar_replan_frame = -LIDAR_REPLAN_INTERVAL_FRAMES
         self._phase_replan_counts = {}
         self._failed_safe_waypoints = set()
+        self.replan_stats = {
+            "triggers": 0,
+            "success": 0,
+            "failed": 0,
+            "safe_waypoint_success": 0,
+        }
         self.frame_idx = 0
         
         print("\n" + "="*70)
@@ -609,6 +631,83 @@ class FireResponseMission:
                 merged.extend(segment)
         return merged
 
+    def _dedupe_route_points(self, points: List[List[float]]) -> List[List[float]]:
+        out = []
+        for point in points:
+            if not out or dist_xy(out[-1], point) > GRID_RES * 0.5:
+                out.append(point)
+        return out
+
+    def _try_route_points_with_planner(self, planner: GridPlanner,
+                                       points: List[List[float]],
+                                       label: str) -> Optional[List[List[float]]]:
+        points = self._dedupe_route_points(points)
+        if len(points) < 2:
+            return None
+
+        segments = []
+        for i in range(len(points) - 1):
+            a = points[i]
+            b = points[i + 1]
+
+            planner.clear_radius(
+                a,
+                max(0.30, ROBOT_RADIUS + OBSTACLE_MARGIN),
+                label=f"{label}_{i}_a_clear",
+            )
+            planner.clear_radius(
+                b,
+                max(0.30, ROBOT_RADIUS + OBSTACLE_MARGIN),
+                label=f"{label}_{i}_b_clear",
+            )
+            planner.clear_corridor(
+                a,
+                b,
+                radius=0.20,
+                label=f"{label} segment={i}",
+            )
+
+            if not planner.is_reachable_rough(a, b):
+                a_comp = planner.component_signature(a)
+                b_comp = planner.component_signature(b)
+                print(
+                    f"[NAV_DEBUG] {label} segment={i} "
+                    f"a_comp={a_comp} b_comp={b_comp}"
+                )
+                print(f"[NAV] {label} rough connectivity failed segment={i}")
+                return None
+
+            try:
+                segment = planner.astar(a, b)
+            except Exception as e:
+                print(f"[NAV] {label} A* failed segment={i}: {type(e).__name__}: {e}")
+                return None
+
+            ok, bad_p, _ = planner.path_is_free(segment)
+            if not ok:
+                print(f"[NAV] {label} collision segment={i} bad={bad_p}")
+                return None
+
+            segments.append(segment)
+
+        path = self._merge_path_segments(segments)
+        print(f"[NAV] {label} route found: points={len(points)} path_len={len(path)}")
+        self.memory.record_path_change()
+        return path
+
+    def _try_phase_aisle_route(self, planner: GridPlanner,
+                               from_xy: List[float],
+                               to_xy: List[float],
+                               phase: str) -> Optional[List[List[float]]]:
+        route = PHASE_AISLE_ROUTES.get(phase)
+        if not route:
+            return None
+
+        points = [from_xy] + [list(p) for p in route] + [to_xy]
+        return self._try_route_points_with_planner(
+            planner, points, f"Phase aisle {phase}"
+        )
+
     def _safe_waypoint_candidates(self, from_xy: List[float],
                                   to_xy: List[float]) -> List[List[float]]:
         fx, fy = from_xy
@@ -617,6 +716,13 @@ class FireResponseMission:
         my = (fy + ty) * 0.5
 
         raw = [
+            # Scene-aware aisle anchors first. These match the hand-authored
+            # factory aisles used by the stable fallback route.
+            [-2.65, -0.85],
+            [-2.65, 0.85],
+            [-1.35, 1.45],
+            [-2.10, 1.10],
+            [-2.45, 0.95],
             [fx, ty],
             [tx, fy],
             [mx, fy],
@@ -751,6 +857,21 @@ class FireResponseMission:
 
             try:
                 free_waypoint = planner.grid_to_world(planner.nearest_free(waypoint))
+                planner.clear_radius(
+                    free_waypoint,
+                    max(0.35, ROBOT_RADIUS + OBSTACLE_MARGIN + 0.05),
+                    label=f"safe_waypoint_{i}_clear",
+                )
+
+                if not planner.is_reachable_rough(from_xy, free_waypoint):
+                    print(f"[NAV] Safe waypoint {i} unreachable from start")
+                    self._failed_safe_waypoints.add(key)
+                    continue
+
+                if not planner.is_reachable_rough(free_waypoint, to_xy):
+                    print(f"[NAV] Safe waypoint {i} unreachable to goal")
+                    self._failed_safe_waypoints.add(key)
+                    continue
 
                 first = planner.astar(from_xy, free_waypoint)
                 ok, bad_p, _ = planner.path_is_free(first)
@@ -770,6 +891,7 @@ class FireResponseMission:
                     f"[{free_waypoint[0]:.2f}, {free_waypoint[1]:.2f}] "
                     f"({len(path)} waypoints)"
                 )
+                self.replan_stats["safe_waypoint_success"] += 1
                 self.memory.record_path_change()
                 return path
             except Exception as e:
@@ -803,6 +925,11 @@ class FireResponseMission:
                 except Exception as e:
                     print(f"[NAV] Direct A* failed, trying safe waypoints: {e}")
                     self.memory.record_path_change()
+                    aisle_fallback = self._try_phase_aisle_route(
+                        planner, from_xy, to_xy, phase
+                    )
+                    if aisle_fallback:
+                        return aisle_fallback
                     fallback = self._try_safe_waypoint_route(
                         planner, from_xy, to_xy, phase
                     )
@@ -818,6 +945,12 @@ class FireResponseMission:
                     print(f"[NAV] Path collision at {bad_p}, switching to detour...")
                     self.memory.record_path_change()
                     print(f"[GRID_COLLISION_NO_CARVE] bad_point={bad_p}")
+
+                    aisle_fallback = self._try_phase_aisle_route(
+                        planner, from_xy, to_xy, phase
+                    )
+                    if aisle_fallback:
+                        return aisle_fallback
 
                     fallback = self._try_safe_waypoint_route(
                         planner, from_xy, to_xy, phase
@@ -909,13 +1042,16 @@ class FireResponseMission:
                         f"frame={self.frame_idx} phase={phase} "
                         f"count={self._phase_replan_counts[phase]}"
                     )
+                    self.replan_stats["triggers"] += 1
                     new_path = self.plan_path(
                         current_xy, final_goal[:2], phase=phase
                     )
                     if new_path and len(new_path) >= 2:
+                        self.replan_stats["success"] += 1
                         path = new_path
                         waypoint_idx = 0
                         break
+                    self.replan_stats["failed"] += 1
 
                 robot_xyz = [interp_x, interp_y, self.robot_z]
                 if self.extinguisher_held:
@@ -1210,6 +1346,13 @@ class FireResponseMission:
         self.writer.detach()
         self.memory.set_obstacle_count(len(self.scene_map.get_all_obstacles()))
         self.memory.finalize(self.frame_idx)
+        print(
+            "[REPLAN_SUMMARY] "
+            f"triggers={self.replan_stats['triggers']} "
+            f"success={self.replan_stats['success']} "
+            f"failed={self.replan_stats['failed']} "
+            f"safe_waypoint_success={self.replan_stats['safe_waypoint_success']}"
+        )
         
         print("\n" + "="*70)
         print(f"MISSION COMPLETE: {self.frame_idx} frames rendered")
